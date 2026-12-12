@@ -1,25 +1,101 @@
 import sys
+from datetime import datetime
+from PyQt5.QtCore import Qt
+from PyQt5.QtGui import QPixmap
+from PyQt5.QtWidgets import (QWidget, QMessageBox, QLineEdit, QCheckBox, QVBoxLayout,
+                             QHBoxLayout, QLabel, QComboBox,QPushButton, QDialog,QFileDialog,
+                             QFormLayout,QHeaderView,QTableWidget,QTableWidgetItem,
+                             QTextEdit)
+from Config import cargar_config,guardar_config
 
-from PyQt5.QtWidgets import (QWidget, QApplication, QMainWindow, QMessageBox, QLineEdit, QCheckBox, QVBoxLayout,
-                             QHBoxLayout, QLabel, QComboBox,QPushButton)
 
-
-class Consola(QMainWindow):
-    def __init__(self):
-        super().__init__()
-
-        self.setWindowTitle("Regrista Consolas")
+class Consola(QDialog):
+    def __init__(self,parent=None,consola_data=None):
+        super().__init__(parent)
+        self.consola_data=consola_data
+        self.setWindowTitle("Editar consola"if consola_data else "Regristar consola")
         self.setMinimumSize(860,640)
         self.VentanaRegrista()
+        if consola_data:
+            self.cargar_dato(consola_data)
     def VentanaRegrista(self):
-        Widget = QWidget()
-        vertical1 = QVBoxLayout()
+        vertical1 = QVBoxLayout(self)
+        form =QFormLayout()
         capa1=QHBoxLayout()
         self.Label1 = QLabel("Companias")
         self.Compania=QComboBox()
         self.Compania.addItems(["---Seleciona Companias---","Sony","Nintendo","Microsoft","Sega", "Atari","PC","Otro"])
-        capa1.addWidget(self.Label1)
-        capa1.addWidget(self.Compania)
-class Juego(QMainWindow):
-    def __init__(self):
-        super().__init__()
+        self.NombreConsola=QLineEdit()
+        self.NombreConsola.setPlaceholderText("EJ. PS2, Gamecube,wii, PS3, PS4, PS5, Switch, PS Vita")
+        self.Modelo=QLineEdit()
+        self.Modelo.setPlaceholderText("EJ. slim, super slim,fat, lite,OLED")
+        self.Version=QLineEdit()
+        self.Version.setPlaceholderText("EJ. 9.00, 12.00, OPL")
+        self.Mod=QLineEdit()
+        self.Mod.setPlaceholderText("EJ. HEN,CFW,CHIP,HENKAKU OPL")
+        self.tramiti=QCheckBox()
+        self.tramiti.stateChanged.connect()
+        self.Equipo=QLineEdit()
+        self.Equipo.setPlaceholderText("EJ. Capturadora  HDMI, Elgato, AV2HDMI")
+        self.Equipo.setEnabled(False)
+        self.Nota=QTextEdit()
+        self.Nota.setMaximumHeight(75)
+        self.Nota.setMinimumHeight(75)
+        self.Nota.setPlaceholderText("Notas de actualizacion , detalles de funcionanmiento ")
+        form.addRow(QLabel("Companias *:"),self.Compania)
+        form.addRow(QLabel("Nombre *:"),self.NombreConsola)
+        form.addRow(QLabel("Modelo *:"),self.Modelo)
+        form.addRow(QLabel("Version *:"),self.Version)
+        form.addRow(QLabel("Mod *:"),self.Mod)
+        form.addRow(QLabel("Equipo *:"),self.Equipo)
+        form.addRow(QLabel("Nota *:"),self.Nota)
+        vertical1.addWidget(form)
+        capa1.addStretch()
+        btn_cancelar=QPushButton("Cancelar")
+        btn_cancelar.clicked.connect(self.reject)
+        btn_guardar=QPushButton("Guardar")
+        btn_guardar.clicked.connect(self.validar)
+        btn_guardar.setDefault(True)
+        capa1.addWidget(btn_cancelar)
+        capa1.addWidget(btn_guardar)
+        vertical1.addLayout(capa1)
+    def cargar_dato(self,d):
+        _,compania,nombre,modelo,version,mod_estado,puede_tr,equipo,nota=d
+        idx=self.Compania.findText(compania)
+        if idx>=0:
+            self.Compania.setCurrentIndex(idx)
+        self.NombreConsola.setText(nombre or "")
+        self.Modelo.setText(modelo or "")
+        self.Version.setText(version or "")
+        idx_mod=self.Mod.findText(mod_estado or "stock")
+        if idx_mod>=0:
+            self.Mod.setCurrentIndex(idx_mod)
+        self.tramiti.setChecked(bool(puede_tr))
+        self.Equipo.setText(equipo or "")
+        self.Nota.setPlainText(nota or "")
+    def validar(self):
+        if not self.NombreConsola.text().strip():
+            QMessageBox.warning(self,"Campo requerido","Escribe el nombre de la consola")
+            return
+        self.accept()
+
+    def obtener_datos(self):
+        puede =1 if self.tramiti.isChecked() else 0
+        return {
+            "compania":self.Compania.currentText().strip(),
+            "nombre":self.Nombre.text().strip(),
+            "modelo":self.Modelo.text().strip(),
+            "version":self.Version.text().strip(),
+            "mod_estado":self.Mod.currentText().strip(),
+            "puede_tr":puede,
+            "equipo":self.Equipo.text().strip() if puede else "",
+            "nota":self.Nota.toPlainText().strip(),
+        }
+class AgregarJuegoDialogo(QDialog):
+    def __init__(self,parent,funciones,consola_actual):
+        super().__init__(parent)
+        self.fu=funciones
+        self.consola_actual=consola_actual
+        self.setWindowTitle(f"Agregar Juego en{consola_actual[2]}")
+        self.setMinimumWidth(450)
+        self.arma_ui()
