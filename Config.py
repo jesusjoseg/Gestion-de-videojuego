@@ -22,8 +22,16 @@ def cargar_config():
     config= config_por_Defecto.copy()
     config["rawg_api_key"]=datos.get("rawg_api_key","")
     config["idioma"]=datos.get("idioma") or datos.get("idiomas") or "es"
+    config["ruta_db"]= datos.get("ruta_db","database.db")
+    config["caperta_portada"]=(datos.get("caperta_portada")or datos.get("caperta_portada") or "portadas")
+    config["descargar_portada"] = bool(datos.get("descargar_portada",True))
+    os.makedirs(config["caperta_portada"],exist_ok=True)
+    return config
 
 
 def guardar_config(nueva_Config):
+    config_final=config_por_Defecto.copy()
+    config_final.update(nueva_Config)
+    os.makedirs(config_final["caperta_portada"],exist_ok=True)
     with open(archivo_config,"w",encoding="utf_8") as archivo:
         json.dump(nueva_Config,archivo,indent=4,ensure_ascii=False)
