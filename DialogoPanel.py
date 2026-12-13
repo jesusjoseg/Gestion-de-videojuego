@@ -34,7 +34,7 @@ class Consola(QDialog):
         self.Mod=QLineEdit()
         self.Mod.setPlaceholderText("EJ. HEN,CFW,CHIP,HENKAKU OPL")
         self.tramiti=QCheckBox()
-        self.tramiti.stateChanged.connect()
+        self.tramiti.stateChanged.connect(self.equipos)
         self.Equipo=QLineEdit()
         self.Equipo.setPlaceholderText("EJ. Capturadora  HDMI, Elgato, AV2HDMI")
         self.Equipo.setEnabled(False)
@@ -47,9 +47,10 @@ class Consola(QDialog):
         form.addRow(QLabel("Modelo *:"),self.Modelo)
         form.addRow(QLabel("Version *:"),self.Version)
         form.addRow(QLabel("Mod *:"),self.Mod)
+        form.addRow(QLabel("Is tras"), self.tramiti)
         form.addRow(QLabel("Equipo *:"),self.Equipo)
         form.addRow(QLabel("Nota *:"),self.Nota)
-        vertical1.addWidget(form)
+        vertical1.addLayout(form)
         capa1.addStretch()
         btn_cancelar=QPushButton("Cancelar")
         btn_cancelar.clicked.connect(self.reject)
@@ -59,6 +60,11 @@ class Consola(QDialog):
         capa1.addWidget(btn_cancelar)
         capa1.addWidget(btn_guardar)
         vertical1.addLayout(capa1)
+    def equipos(self, estado):
+        activos =bool(estado)
+        self.Equipo.setEnabled(activos)
+        if not activos:
+            self.Equipo.clear()
     def cargar_dato(self,d):
         _,compania,nombre,modelo,version,mod_estado,puede_tr,equipo,nota=d
         idx=self.Compania.findText(compania)
@@ -83,11 +89,11 @@ class Consola(QDialog):
         puede =1 if self.tramiti.isChecked() else 0
         return {
             "compania":self.Compania.currentText().strip(),
-            "nombre":self.Nombre.text().strip(),
+            "nombre_consola":self.NombreConsola.text().strip(),
             "modelo":self.Modelo.text().strip(),
             "version":self.Version.text().strip(),
-            "mod_estado":self.Mod.currentText().strip(),
-            "puede_tr":puede,
+            "mod_estado":self.Mod.text().strip(),
+            "puede_trasmitir":puede,
             "equipo":self.Equipo.text().strip() if puede else "",
             "nota":self.Nota.toPlainText().strip(),
         }
@@ -99,3 +105,7 @@ class AgregarJuegoDialogo(QDialog):
         self.setWindowTitle(f"Agregar Juego en{consola_actual[2]}")
         self.setMinimumWidth(450)
         self.arma_ui()
+
+class Juego(QDialog):
+    def __init__(self,parent,funciones,consola_actual):
+        super().__init__(parent)

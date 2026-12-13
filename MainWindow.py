@@ -3,11 +3,14 @@ import  sys
 
 from PyQt5.QtWidgets import (QApplication, QMainWindow, QPushButton, QLabel, QLineEdit,
                              QWidget, QHBoxLayout, QCheckBox, QVBoxLayout, QTabWidget, QComboBox, QStyle,
-                             QTableWidget, QLayout, QSpinBox, QFileDialog, QMessageBox, QAction, QHeaderView)
+                             QTableWidget, QLayout, QSpinBox, QFileDialog, QMessageBox, QAction, QHeaderView,QDialog,
+                             QTableWidgetItem)
 from Funciones import Funcione
+from Traducion import obtener_text
 from base import Database
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import (QIcon,QKeySequence)
+from DialogoPanel import  Consola,Juego
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -16,6 +19,8 @@ class MainWindow(QMainWindow):
         self.ventana1()
         self.setMinimumSize(860,520)
         self.resize(1020,620)
+        self.idioma=self.fu.obtener_idioma()
+        self.Actuliza_Tabla()
 
         ### Menu de barra
     def menubara(self):
@@ -24,7 +29,7 @@ class MainWindow(QMainWindow):
         File=Bar.addMenu('File')
         act_agregar=QAction('+Agregar Consolas',self)
         act_agregar.setShortcut(QKeySequence("Ctrl+N"))
-        act_agregar.triggered.connect(self.fu.agregar_consola)
+        act_agregar.triggered.connect(self.abri_Agregar)
         Agregar_juego = QAction('+Agregar Juego', self)
         Agregar_juego.setShortcut(QKeySequence("Ctrl+G"))
         Agregar_juego.triggered.connect(self.fu.agregar_juego)
@@ -50,7 +55,7 @@ class MainWindow(QMainWindow):
         Eliminar=QAction('Eliminar Consolas', self)
         Actuliza=QAction('Actualizar Tabla', self)
         Actuliza.setShortcut(QKeySequence("F5"))
-        Actuliza.triggered.connect(self.fu.Actulizar_Tabla)
+        Actuliza.triggered.connect(self.Actuliza_Tabla)
         Edit.addAction(Edita)
         Edit.addAction(Eliminar)
         Edit.addSeparator()
@@ -70,9 +75,9 @@ class MainWindow(QMainWindow):
         vertical1.setContentsMargins(14,14,14,14)
         vertical1.setSpacing(10)
         self.Compania =QComboBox()
-        self.Compania.addItems(["Sony","Nintendo","Xbox","PC","Sega","Altari"])
+        self.Compania.addItems(["Todas","Sony","Nintendo","Xbox","PC","Sega","Altari"])
         self.boton = QPushButton('+ Agregar consola')
-        self.boton.clicked.connect(self.fu.agregar_consola)
+        self.boton.clicked.connect(self.abri_Agregar)
         self.tramision=QCheckBox("solo que Sirve para tramsiones")
         self.Buscar=QLineEdit()
         self.Buscar.setPlaceholderText("Buscar por nombre, modelo, y compania")
@@ -94,9 +99,43 @@ class MainWindow(QMainWindow):
         capa1.addWidget(self.tramision)
         vertical1.addLayout(capa1)
         vertical1.addWidget(self.Tabla)
+        vertical1.addWidget(self.Contador)
         Widget.setLayout(vertical1)
+    def Actuliza_Tabla(self):
+        filas=self.fu.Obtener_consola(
+            filtor_companiar=self.Compania.currentText(),
+            texto_busqueda=self.Buscar.text().strip(),
+            solo_tramision=self.tramision.isChecked(),
+        )
+        self.Tabla.setRowCount(0)
+        for idx,fila in enumerate(filas):
+            consola_id, com,nombre,modelo,version,mod_estado,puede_tr,equipo,_ = fila
+            self.Tabla.insertRow(idx)
+            valores= [
+                str(consola_id),
+                com or "",
+                nombre or "",
+                modelo or "",
+                version or "",
+                mod_estado or "Stock",
+                obtener_text("si",self.idioma) if puede_tr else obtener_text("no",self.idioma),
+                equipo if puede_tr else "---",
+            ]
+            for col, val in enumerate(valores):
+                if isinstance(val,tuple):
+                    val=val[0] if val else ""
+                texto= "" if val is None else str(val)
+                item = QTableWidgetItem(texto)
+                if  col in (0,6):
+                    item.setTextAlignment(Qt.AlignCenter)
+                self.Tabla.setItem(idx,col,item)
+        self.Contador.setText(f"consola_regristradas: {len(filas)}")
     def abri_Agregar(self):
-        print("no se puede agregar por falta de ventana")
+        dlg=Consola(self)
+        if dlg.exec_() == QDialog.Accepted:
+            self.fu.agregar_consola(**dlg.obtener_datos())
+            self.Actuliza_Tabla()
+
         ##self.setStyleSheet("""QPushButton {
                     ###       border-radius: 15px;
                        #    border: none;

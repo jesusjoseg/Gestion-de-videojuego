@@ -1,11 +1,13 @@
 from base import Database
+from Config import cargar_config,guardar_config
 class Funcione:
     Estados_Progesos=["Prediente","Jugado", "Completado","Platinado","100%"]
     def __init__(self ):
         self.database = Database()
+        self.confing=cargar_config()
 
     def agregar_consola(self, compania,nombre_consola,modelo="",version="",mod_estado="Stock",puede_trasmitir=0, equipo="",nota="",):
-        with self.database as con:
+        with self.database.conectar() as con:
             cur=con.cursor()
             cur.execute("""INSERT INTO consolas(
             compania, Nombre_Consola,Modelo,Version,mod_estado,puede_tramitir,equipo_tramitir,nota) VALUES(?,?,?,?,?,?,?,?)""",
@@ -19,9 +21,31 @@ class Funcione:
                          nota.strip()))
             con.commit()
             return cur.lastrowid
-        print("agregar Consolas")
 
-    def Obtener_consola(self):
+
+    def Obtener_consola(self,filtor_companiar="Todas",texto_busqueda="",solo_tramision=False):
+        with self.database.conectar() as con:
+            cur=con.cursor()
+            query="""SELECT id,compania,Nombre_Consola,Modelo,Version,mod_estado,puede_tramitir,equipo_tramitir,nota FROM consolas WHERE 1=1"""
+            params=[]
+            if filtor_companiar and filtor_companiar != "Todas":
+                query+= " and compania=?"
+                params.append(filtor_companiar)
+            if solo_tramision:
+                query+= " and puede_tramitir=1"
+            if texto_busqueda and texto_busqueda.strip():
+                like= f"%{texto_busqueda.strip()}%"
+                query+= """ AND (
+                Nombre_Consola LIKE ?
+                OR Modelo LIKE ?
+                OR Version LIKE ?
+                OR compania LIKE ?
+                OR equipo_tramitir LIKE ?
+                )"""
+                params.extend([like, like, like ,like, like])
+            query+= " ORDER BY compania, Nombre_Consola, Modelo"
+            cur.execute(query,params)
+            return cur.fetchall()
         print("obtener consola")
 
     def agregar_juego(self):
@@ -31,5 +55,6 @@ class Funcione:
         print("Exportar base de datos")
         print ("En Cvs , sql,bd, pdf")
 
-    def Actulizar_Tabla(self):
-        print("Actualizar Tabla")
+    def obtener_idioma(self):
+        print("obtener idioma")
+        return  self.confing.get("idioma","es")
