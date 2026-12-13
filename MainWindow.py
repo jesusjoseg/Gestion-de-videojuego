@@ -20,6 +20,7 @@ class MainWindow(QMainWindow):
         self.ventana1()
         self.setMinimumSize(860,520)
         self.resize(1020,620)
+        self.tema=self.fu.obtner_tema()
         self.idioma=self.fu.obtener_idioma()
         self.Actuliza_Tabla()
 
