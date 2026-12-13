@@ -6,6 +6,7 @@ archivo_config="config.json"
 config_por_Defecto={
     "rawg_api_key":"",
     "idioma":"es",
+    "tema":"kitsuneko",
     "ruta_db":"database.db",
     "caperta_portada":"portadas",
     "descargar_portada":True
@@ -22,6 +23,7 @@ def cargar_config():
     config= config_por_Defecto.copy()
     config["rawg_api_key"]=datos.get("rawg_api_key","")
     config["idioma"]=datos.get("idioma") or datos.get("idiomas") or "es"
+    config["tema"]=datos.get("tema") or config_por_Defecto["tema"]
     config["ruta_db"]= datos.get("ruta_db","database.db")
     config["caperta_portada"]=(datos.get("caperta_portada")or datos.get("caperta_portada") or "portadas")
     config["descargar_portada"] = bool(datos.get("descargar_portada",True))

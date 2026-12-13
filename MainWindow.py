@@ -16,11 +16,12 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.fu = Funcione()
+        self.tema = self.fu.obtner_tema()
         self.menubara()
         self.ventana1()
         self.setMinimumSize(860,520)
         self.resize(1020,620)
-        self.tema=self.fu.obtner_tema()
+        self.Aplicar_tema(self.tema,guardar=False)
         self.idioma=self.fu.obtener_idioma()
         self.Actuliza_Tabla()
 
@@ -62,8 +63,19 @@ class MainWindow(QMainWindow):
         Edit.addAction(Eliminar)
         Edit.addSeparator()
         Edit.addAction(Actuliza)
-        Action=Bar.addAction('Action')
+        Action=Bar.addMenu('Action')
         cambia_indiomas =QAction("Cambia idiomas",self)
+        Action.addAction(cambia_indiomas)
+        sub_tema=Action.addMenu("Temas")
+        self.cambio_temas={}
+        for clave,etiqueta in Nombre_Temas:
+            Temasw=QAction(etiqueta,self)
+            Temasw.setCheckable(True)
+            Temasw.setChecked(self.tema == clave)
+            Temasw.triggered.connect(lambda checked=False,t=clave:self.Aplicar_tema(t))
+            sub_tema.addAction(Temasw)
+            self.cambio_temas[clave]=Temasw
+
         Help=Bar.addMenu('Help')
         Acerca=QAction("Acerca de", self)
         Help.addAction(Acerca)
@@ -148,7 +160,19 @@ class MainWindow(QMainWindow):
                     ###       border-radius: 15px;
                        #    border: none;
                         #    background-color: #2c3e50;}""")
-
+    def Aplicar_tema(self,nombre_tema,guardar=True):
+        self.tema=nombre_tema
+        qss=obtener_tema(nombre_tema)
+        app=QApplication.instance()
+        if app is not None:
+            app.setStyleSheet(qss)
+        else:
+            self.setStyleSheet(qss)
+        if hasattr(self,"cambio_temas"):
+            for clave, accion in self.cambio_temas.items():
+                accion.setChecked(clave==nombre_tema)
+        if guardar:
+            self.fu.guardar_tema(nombre_tema)
 App = QApplication(sys.argv)
 window = MainWindow()
 window.show()

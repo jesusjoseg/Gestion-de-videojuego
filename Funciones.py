@@ -61,3 +61,5 @@ class Funcione:
     def obtner_tema(self):
         return self.confing.get("tema","kitsuneko")
     def guardar_tema(self,nombre_tema):
+        self.confing["tema"]=nombre_tema
+        guardar_config(self.confing)
