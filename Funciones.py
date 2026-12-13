@@ -58,3 +58,6 @@ class Funcione:
     def obtener_idioma(self):
         print("obtener idioma")
         return  self.confing.get("idioma","es")
+    def obtner_tema(self):
+        return self.confing.get("tema","kitsuneko")
+    def guardar_tema(self,nombre_tema):

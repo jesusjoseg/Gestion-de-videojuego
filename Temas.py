@@ -1,0 +1,149 @@
+Nombre_Temas=[
+    ("oscuro","Oscuro"),
+    ("claro","Claro"),
+    ("kitsuneko","Kitsuneko"),
+    ("gaming","Gaming"),
+    ("retro","Retro"),
+]
+Base_Temas="""
+    QWidget{
+        font-size:13px;
+        }
+    QLineEdit,QComboBox,QTextEdit,QSpinBox{
+        border-radius:6px;
+        padding: 5px 6px
+        }
+    QPushButton{
+        border-radius:6px;
+        padding: 6px 12px;
+        font-weight:500;
+}
+    QTabWidget{
+        border-radius:6px;
+        gridline-color:transparent;
+        }
+    QHeaderView::section{
+        padding:6px;
+        font-weight:bold;
+"""
+Temas={
+    "claro": Base_Temas+"""
+        QMainWindow,QDialog{}
+        QWidget{}
+        QMenuBar{}
+        QMenuBar::item:selected{}
+        QMenu{}
+        QMenu::item{}
+        QMenu::item:selected{}
+        QPushButton{}
+        QPushButton:hover{}
+        QPushButton:pressed{}
+        QLineEdit,QComboBox,QTextEdit,QSpinBox{}
+        QLineEdit:focus,QComboBox:focus,QTextEdit:focus,QSpinBox:focus{}
+        QComboBox QAbstractItemView{}
+        QCheckBox{}
+        QCheckBox:indicator{}
+        QCheckBox:checked:indicator:checked{}
+        QTableWidget{}
+        QHeaderView::section{}
+        QTableWidget::item{}
+        QTableWidget::item:selected{}
+    """,
+    "kitsuneko":Base_Temas+"""
+        QMainWindow,QDialog{
+            background-color:#121212;
+            color:#f3f4f6;
+        }
+        QWidget{
+            color:#f3f4f6;
+        }
+        QMenuBar{
+            background-color:#181818;
+        }
+        QMenuBar::item:selected{}
+        QMenu{}
+        QMenu::item{}
+        QMenu::item:selected{}
+        QPushButton{}
+        QPushButton:hover{}
+        QPushButton:pressed{}
+        QLineEdit,QComboBox,QTextEdit,QSpinBox{}
+        QLineEdit:focus,QComboBox:focus,QTextEdit:focus,QSpinBox:focus{}
+        QComboBox QAbstractItemView{}
+        QCheckBox{}
+        QCheckBox:indicator{}
+        QCheckBox:checked:indicator:checked{}
+        QTableWidget{}
+        QHeaderView::section{}
+        QTableWidget::item{}
+        QTableWidget::item:selected{}
+    """,
+    "gaming":Base_Temas+"""
+        QMainWindow,QDialog{}
+        QWidget{}
+        QMenuBar{}
+        QMenuBar::item:selected{}
+        QMenu{}
+        QMenu::item{}
+        QMenu::item:selected{}
+        QPushButton{}
+        QPushButton:hover{}
+        QPushButton:pressed{}
+        QLineEdit,QComboBox,QTextEdit,QSpinBox{}
+        QLineEdit:focus,QComboBox:focus,QTextEdit:focus,QSpinBox:focus{}
+        QComboBox QAbstractItemView{}
+        QCheckBox{}
+        QCheckBox:indicator{}
+        QCheckBox:checked:indicator:checked{}
+        QTableWidget{}
+        QHeaderView::section{}
+        QTableWidget::item{}
+        QTableWidget::item:selected{}
+    """,
+    "retro":Base_Temas+"""
+        QMainWindow,QDialog{}
+        QWidget{}
+        QMenuBar{}
+        QMenuBar::item:selected{}
+        QMenu{}
+        QMenu::item{}
+        QMenu::item:selected{}
+        QPushButton{}
+        QPushButton:hover{}
+        QPushButton:pressed{}
+        QLineEdit,QComboBox,QTextEdit,QSpinBox{}
+        QLineEdit:focus,QComboBox:focus,QTextEdit:focus,QSpinBox:focus{}
+        QComboBox QAbstractItemView{}
+        QCheckBox{}
+        QCheckBox:indicator{}
+        QCheckBox:checked:indicator:checked{}
+        QTableWidget{}
+        QHeaderView::section{}
+        QTableWidget::item{}
+        QTableWidget::item:selected{}
+    """,
+    "oscuro":Base_Temas+"""
+    QMainWindow,QDialog{}
+        QWidget{}
+        QMenuBar{}
+        QMenuBar::item:selected{}
+        QMenu{}
+        QMenu::item{}
+        QMenu::item:selected{}
+        QPushButton{}
+        QPushButton:hover{}
+        QPushButton:pressed{}
+        QLineEdit,QComboBox,QTextEdit,QSpinBox{}
+        QLineEdit:focus,QComboBox:focus,QTextEdit:focus,QSpinBox:focus{}
+        QComboBox QAbstractItemView{}
+        QCheckBox{}
+        QCheckBox:indicator{}
+        QCheckBox:checked:indicator:checked{}
+        QTableWidget{}
+        QHeaderView::section{}
+        QTableWidget::item{}
+        QTableWidget::item:selected{}
+    """,
+}
+def obtener_tema(nombre="kitsuneko"):
+    return Temas.get(nombre,Temas["oscuro"])

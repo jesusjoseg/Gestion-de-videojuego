@@ -8,6 +8,7 @@ from PyQt5.QtWidgets import (QApplication, QMainWindow, QPushButton, QLabel, QLi
 from Funciones import Funcione
 from Traducion import obtener_text
 from base import Database
+from Temas import Nombre_Temas, obtener_tema
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import (QIcon,QKeySequence)
 from DialogoPanel import  Consola,Juego
@@ -68,7 +69,6 @@ class MainWindow(QMainWindow):
     def ventana1(self):
         Widget = QWidget()
         self.setCentralWidget(Widget)
-        Widget.setStyleSheet("QWidget { background-color: rgb(255, 255, 255); }")
         self.setWindowTitle(f"todavia no tiene nombre")
         capa1=QHBoxLayout()
         vertical1=QVBoxLayout()
