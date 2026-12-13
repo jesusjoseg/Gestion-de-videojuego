@@ -90,8 +90,15 @@ class MainWindow(QMainWindow):
         self.Tabla.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.Tabla.setColumnHidden(0,True)
         acciones=QHBoxLayout()
+        Boton_juego=QPushButton("Juegos")
+        Boton_Edita=QPushButton("Editar")
+        Boton_Eliminar=QPushButton("Eliminar")
         contado=0
         self.Contador=QLabel(f"Consolas regristado: {contado}")
+        acciones.addWidget(self.Contador)
+        acciones.addWidget(Boton_juego)
+        acciones.addWidget(Boton_Edita)
+        acciones.addWidget(Boton_Eliminar)
 
         capa1.addWidget(self.Compania)
         capa1.addWidget(self.boton)
@@ -99,7 +106,7 @@ class MainWindow(QMainWindow):
         capa1.addWidget(self.tramision)
         vertical1.addLayout(capa1)
         vertical1.addWidget(self.Tabla)
-        vertical1.addWidget(self.Contador)
+        vertical1.addLayout(acciones)
         Widget.setLayout(vertical1)
     def Actuliza_Tabla(self):
         filas=self.fu.Obtener_consola(
