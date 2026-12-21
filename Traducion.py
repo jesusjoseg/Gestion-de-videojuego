@@ -23,5 +23,7 @@ traduciones={
     }
 }
 def obtener_text(clave, idioma="es"):
-    dicc=traduciones.get(idioma,traduciones["es"])
-    return dicc.get(clave,traduciones["es"])
+    dicc = traduciones.get(idioma, traduciones["es"])
+    if clave in dicc:
+        return dicc[clave]
+    return traduciones["es"].get(clave, clave)

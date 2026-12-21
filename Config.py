@@ -32,8 +32,8 @@ def cargar_config():
 
 
 def guardar_config(nueva_Config):
-    config_final=config_por_Defecto.copy()
+    config_final = config_por_Defecto.copy()
     config_final.update(nueva_Config)
-    os.makedirs(config_final["caperta_portada"],exist_ok=True)
-    with open(archivo_config,"w",encoding="utf_8") as archivo:
-        json.dump(nueva_Config,archivo,indent=4,ensure_ascii=False)
+    os.makedirs(config_final["caperta_portada"], exist_ok=True)
+    with open(archivo_config, "w", encoding="utf-8") as archivo:
+        json.dump(config_final, archivo, indent=4, ensure_ascii=False)
