@@ -173,6 +173,9 @@ class MainWindow(QMainWindow):
                 accion.setChecked(clave==nombre_tema)
         if guardar:
             self.fu.guardar_tema(nombre_tema)
+
+    def Seleciona_consolas(self):
+        filas=self.Tabla.currentRow()
 App = QApplication(sys.argv)
 window = MainWindow()
 window.show()

@@ -50,10 +50,35 @@ class Funcione:
 
     def agregar_juego(self):
         print("agregar juegos")
-
+    def editar_consola(self,consola_id,compania,nombre_consola,modelo="",version="",mod_estado="Stock",puede_tramitir=0,equipo="",nota=""):
+        with self.database.conectar() as con:
+            cur=con.cursor()
+            cur.execute("""UPDATE consolas SET compania=?,Nombre_Consola=?,Modelo=?,Version=?,
+            mod_estado=?,puede_tramitir=?,equipo_tramitir=?,nota=? WHERE id=?""",(
+                compania.strip(),
+                nombre_consola.strip(),
+                modelo.strip(),
+                version.strip(),
+                mod_estado.strip() or "stock",
+                1 if puede_tramitir else "",
+                equipo.strip() if puede_tramitir else "",
+                nota.strip() if nota else "",
+                consola_id
+            ))
+            con.commit()
     def Exporta_Database(self):
         print("Exportar base de datos")
         print ("En Cvs , sql,bd, pdf")
+    def Eliminar_consola(self,consola_id):
+        with self.database.conectar() as con:
+            cur=con.cursor()
+            cur.execute("""DELETE FROM consolas WHERE id = ?""",(consola_id))
+            con.commit()
+    def Eliminar_juego_db(self,juego_id):
+        with self.database.conectar() as con:
+            cur=con.cursor()
+            cur.execute("""DELETE FROM juegos WHERE id=?""",(juego_id))
+            con.commit()
 
     def obtener_idioma(self):
         print("obtener idioma")
