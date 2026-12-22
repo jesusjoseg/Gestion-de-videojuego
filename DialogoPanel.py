@@ -1,4 +1,5 @@
 import sys
+import os
 from datetime import datetime
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QPixmap
@@ -7,7 +8,6 @@ from PyQt5.QtWidgets import (QWidget, QMessageBox, QLineEdit, QCheckBox, QVBoxLa
                              QFormLayout,QHeaderView,QTableWidget,QTableWidgetItem,
                              QTextEdit)
 from Config import cargar_config,guardar_config
-
 
 class Consola(QDialog):
     def __init__(self,parent=None,consola_data=None):
@@ -100,7 +100,7 @@ class Consola(QDialog):
 class AgregarJuegoDialogo(QDialog):
     def __init__(self,parent,funciones,consola_actual):
         super().__init__(parent)
-        self.fu=funciones
+        self.fu= funciones
         self.consola_actual=consola_actual
         self.setWindowTitle(f"Agregar Juego en{consola_actual[2]}")
         self.setMinimumWidth(450)
@@ -113,6 +113,15 @@ class AgregarJuegoDialogo(QDialog):
         self.Titulo.setPlaceholderText("Titulo del Juego")
         self.Formato=QComboBox()
         self.Formato.addItems(["Juego","Instalador PKG/ISO","Digital","Fisico"])
+        self.Estado=QComboBox()
+        self.Estado.addItems(["Prediente","Jugando","Completado","Platinado","100%"])
+        self.consola=QComboBox()
+        self.consola.addItems(["Misma Consola/Niguna",None])
+        for c in self.fu.Obtener_consola(solo_tramision=True):
+            self.consola.addItem(f"{c[2]}({c[3]} or {c[1]})",c[0])
+        self.falta=QCheckBox("Falta Equipo para tramision")
+        if not self.consola_actual[6]:
+            self.falta.setChecked(True)
 
 
 class Juego(QDialog):
