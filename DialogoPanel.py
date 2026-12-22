@@ -106,6 +106,15 @@ class AgregarJuegoDialogo(QDialog):
         self.setMinimumWidth(450)
         self.arma_ui()
 
+    def arma_ui(self):
+        layout=QVBoxLayout()
+        form =QFormLayout()
+        self.Titulo=QLineEdit()
+        self.Titulo.setPlaceholderText("Titulo del Juego")
+        self.Formato=QComboBox()
+        self.Formato.addItems(["Juego","Instalador PKG/ISO","Digital","Fisico"])
+
+
 class Juego(QDialog):
     def __init__(self,parent,funciones,consola_actual):
         super().__init__(parent)

@@ -46,10 +46,26 @@ class Funcione:
             query+= " ORDER BY compania, Nombre_Consola, Modelo"
             cur.execute(query,params)
             return cur.fetchall()
-        print("obtener consola")
 
-    def agregar_juego(self):
-        print("agregar juegos")
+    def agregar_juego(self,consola_id,titulo,consola_tramision_id=None,tipo_formato="juego",estados_progesos="Prediente",ruta_portada="",falta_equipo_transmision=0,nota="",):
+        listo_resena= 1 if estados_progesos in ("Completado","Platinado","100%") else 0
+        with self.database.conectar() as con:
+            cur=con.cursor()
+            cur.execute("""INSERT INTO juego(
+            consola_id,consola_tramision_id,Titulo,tipo_formato,estados_progesos,ruta_portada,
+            falta_equipo_transmision,listo_para_resena,notas) VALUES(?,?,?,?,?,?,?,?,?)""",
+                        (consola_id,
+                         consola_tramision_id,
+                         titulo.strip(),
+                         tipo_formato.strip() or "Juego",
+                         estados_progesos.strip() or "Prediente",
+                         ruta_portada.strip(),
+                         1 if falta_equipo_transmision else 0,
+                         listo_resena,
+                         nota.strip()
+                         ))
+            con.commit()
+            return cur.lastrowid
     def editar_consola(self,consola_id,compania,nombre_consola,modelo="",version="",mod_estado="Stock",puede_tramitir=0,equipo="",nota=""):
         with self.database.conectar() as con:
             cur=con.cursor()
@@ -69,6 +85,25 @@ class Funcione:
     def Exporta_Database(self):
         print("Exportar base de datos")
         print ("En Cvs , sql,bd, pdf")
+    def obtener_juegos_consola(self,consola_id,texto_busqueda="",estado="Todo"):
+        with self.database.conectar() as con:
+            cur=con.cursor()
+            query="""SELECT j.id,j.Titulo,j.tipo_formato,j.estados_progesos,
+            j.ruta_portada,j.falta_equipo_transmision,j.listo_para_resena,
+            j.nota,COUNT(s.id) AS sesiones,
+            COALESCE(SUM(S.es_transmision)) FROM Juego j LEFT JOIN Session_jugadas s ON  s.juego_id =j.id WHERE (j.consola_id=? or j.consola_tramision_id=?)"""
+            params=[consola_id,consola_id]
+            if estado and estado != "Todos":
+                query += " AND j.estados_progesos=?"
+                params.append(estado)
+            if texto_busqueda and texto_busqueda.strip():
+                like = f"%{texto_busqueda.strip()}%"
+                query += " AND (j.Titulo LIKE ? OR j.nota LIKE ?"
+                params.extend([like,like])
+            query += " GROUP BY j.id ORDER BY j,Titulo ASC"
+            cur.execute(query,params)
+            return cur.fetchall()
+        print("obtener juegos consola")
     def Eliminar_consola(self,consola_id):
         with self.database.conectar() as con:
             cur=con.cursor()
