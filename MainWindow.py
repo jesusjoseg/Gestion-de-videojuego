@@ -55,7 +55,9 @@ class MainWindow(QMainWindow):
         Edit=Bar.addMenu('Edit')
         Edita=QAction('Editar Consolas', self)
         Edita.setShortcut(QKeySequence("Ctrl+E"))
+        Edita.triggered.connect(self.consola_sel)
         Eliminar=QAction('Eliminar Consolas', self)
+        Eliminar.triggered.connect(self.Eliminar_consola)
         Actuliza=QAction('Actualizar Tabla', self)
         Actuliza.setShortcut(QKeySequence("F5"))
         Actuliza.triggered.connect(self.Actuliza_Tabla)
@@ -176,6 +178,12 @@ class MainWindow(QMainWindow):
 
     def Seleciona_consolas(self):
         filas=self.Tabla.currentRow()
+        if filas <0:
+            QMessageBox.information(self,"sin selecion","seleciona una consola de la tabla")
+            return None
+        consola_id= int(self.Tabla.item(filas,0).text())
+        consolas =self.fu.Obtener_consola()
+        return next((c for c in consolas if c[0]==consola_id),None)
 App = QApplication(sys.argv)
 window = MainWindow()
 window.show()

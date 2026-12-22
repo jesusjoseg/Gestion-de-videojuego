@@ -122,8 +122,38 @@ class AgregarJuegoDialogo(QDialog):
         self.falta=QCheckBox("Falta Equipo para tramision")
         if not self.consola_actual[6]:
             self.falta.setChecked(True)
+        fila_portada=QHBoxLayout()
+        self.textPortada=QLineEdit()
+        self.textPortada.setPlaceholderText("Ruta de portada Local (Opcional)")
+        botonPortada=QPushButton("Buscar...")
+        botonPortada.clicked.connect(self.elegir_portada)
+        fila_portada.addWidget(self.textPortada)
+        fila_portada.addWidget(botonPortada)
+        self.nota=QTextEdit()
+        self.nota.setMaximumHeight(70)
+        form.addRow(QLabel("Titulo *:"),self.Titulo)
+        form.addRow(QLabel("Formato:"),self.Formato)
+        form.addRow(QLabel("Estado:"),self.Estado)
+        form.addRow(QLabel("Trasmitir desde :"),self.consola)
+        form.addRow(QLabel(""), self.falta)
+        form.addRow(QLabel("Portada:"),fila_portada)
+        form.addRow(QLabel("Notas:"),self.nota)
+        layout.addLayout(form)
+        botones = QHBoxLayout()
+        botones.addStretch()
+        btn_cancelar = QPushButton("Cancelar")
+        btn_guardar = QPushButton("Guardar")
+        btn_cancelar.clicked.connect(self.reject)
+        btn_guardar.clicked.connect(self.guardar)
+        botones.addWidget(btn_cancelar)
+        botones.addWidget(btn_guardar)
+        layout.addLayout(botones)
+    def elegir_porta(self):
+        ruta, _=QFileDialog.getOpenFileName(self, "Seleciona Portadas","","Imagenes(*.png,*.jpg,*.jpeg,*.webp)")
+        if ruta: self.textPortada.setText(ruta)
 
-
+    def guardar(self):
+        titulo=self.Titulo.text().strip()
 class Juego(QDialog):
     def __init__(self,parent,funciones,consola_actual):
         super().__init__(parent)
