@@ -55,7 +55,7 @@ class MainWindow(QMainWindow):
         Edit=Bar.addMenu('Edit')
         Edita=QAction('Editar Consolas', self)
         Edita.setShortcut(QKeySequence("Ctrl+E"))
-        Edita.triggered.connect(self.consola_sel)
+        Edita.triggered.connect(self.edita_consola_sel)
         Eliminar=QAction('Eliminar Consolas', self)
         Eliminar.triggered.connect(self.Eliminar_consola)
         Actuliza=QAction('Actualizar Tabla', self)
@@ -81,6 +81,40 @@ class MainWindow(QMainWindow):
         Help=Bar.addMenu('Help')
         Acerca=QAction("Acerca de", self)
         Help.addAction(Acerca)
+    def edita_consola_sel(self):
+        consola=self.Seleciona_consolas()
+        if not consola:
+            return
+        dlg= Consola(self,consola_data=consola)
+        if dlg.exec_()==QDialog.Accepted:
+            d=dlg.obtener_datos()
+            self.fu.editar_consola(
+                consola[0],
+                d["compania"],
+                d["nombre_consola"],
+                d["modelo"],
+                d["version"],
+                d["mod_estado"],
+                d["puede_trasmitir"],
+                d["equipo"],
+                d["nota"],
+            )
+            self.Actuliza_Tabla()
+    def Abri_Juego(self):
+        consola=self.Seleciona_consolas()
+        if not consola:
+            return
+        dlg= Juego(self,self.fu,consola)
+        dlg.exec_()
+    def Eliminar_consola(self):
+        consola=self.Seleciona_consolas()
+        if not consola:
+            return
+        if QMessageBox.question(self,"Eliminar Consola",f"¿Esta seguro de '{consola[2]}' y su Juegos asosiados?",
+        QMessageBox.Yes | QMessageBox.No,
+        QMessageBox.No,)==QMessageBox.Yes:
+            self.fu.Eliminar_consola(consola[0])
+            self.Actuliza_Tabla()
     def ventana1(self):
         Widget = QWidget()
         self.setCentralWidget(Widget)
@@ -108,6 +142,14 @@ class MainWindow(QMainWindow):
         Boton_juego=QPushButton("Juegos")
         Boton_Edita=QPushButton("Editar")
         Boton_Eliminar=QPushButton("Eliminar")
+        self.Compania.currentTextChanged.connect(self.Actuliza_Tabla)
+        self.Buscar.textChanged.connect(self.Actuliza_Tabla)
+        self.tramision.stateChanged.connect(self.Actuliza_Tabla)
+        self.Tabla.doubleClicked.connect(self.Abri_Juego)
+
+        Boton_juego.clicked.connect(self.Abri_Juego)
+        Boton_Edita.clicked.connect(self.edita_consola_sel)
+        Boton_Eliminar.clicked.connect(self.Eliminar_consola)
         contado=0
         self.Contador=QLabel(f"Consolas regristado: {contado}")
         acciones.addWidget(self.Contador)

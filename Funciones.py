@@ -26,13 +26,13 @@ class Funcione:
                          nota.strip()))
             con.commit()
             return cur.lastrowid
-    def registrar_sesion_juego(self, juego_id,consola_id,es_transmision=0,resultad="Completado",nota=""):
+    def registrar_sesion_juego(self, juego_id, consola_id, es_transmision=0, resultad="Completado", nota=""):
         with self.database.conectar() as con:
-            cur=con.cursor()
+            cur = con.cursor()
             cur.execute("""
                 INSERT INTO Session_jugadas(juego_id,consola_id,es_transmision,fecha_sesion,resultado_sesion,nota)
                 values(?,?,?,?,?,?)
-            """,(
+            """, (
                 juego_id,
                 consola_id,
                 1 if es_transmision else 0,
@@ -40,11 +40,11 @@ class Funcione:
                 resultad,
                 nota.strip(),
             ))
-            if  resultad in ("Completado", "Platinado","100%"):
+            if resultad in ("Completado", "Platinado", "100%"):
                 cur.execute("""
-                UPDATE Juego set estados_progesos=?,listo_para_resena=1 WHERE id=?
-                """,(resultad,juego_id))
-                con.commit()
+                    UPDATE Juego set estados_progesos=?,listo_para_resena=1 WHERE id=?
+                """, (resultad, juego_id))
+            con.commit()
     def Obtener_consola(self,filtor_companiar="Todas",texto_busqueda="",solo_tramision=False):
         with self.database.conectar() as con:
             cur=con.cursor()
@@ -68,9 +68,18 @@ class Funcione:
             query+= " ORDER BY compania, Nombre_Consola, Modelo"
             cur.execute(query,params)
             return cur.fetchall()
-    def buscar_juegos_en_otras_consolas(self):
+    def buscar_juegos_en_otras_consolas(self,titulo,consola_actual_id):
         with self.database.conectar() as con:
             cur=con.cursor()
+            cur.execute(
+                """
+                    SELECT j.id, j.estados_progesos, c.Nombre_Consola
+                FROM Juego j
+                INNER JOIN consolas c ON c.id = j.consola_id
+                WHERE LOWER(TRIM(j.Titulo)) = ? AND j.consola_id != ?
+                """,(titulo.strip().lower(),consola_actual_id)
+            )
+            return cur.fetchall()
     def Actualiza_estados_juego(self,juego_id,nuevo_estado):
         listo=1 if nuevo_estado in ("Completado", "Platinado", "100%") else 0
         with self.database.conectar() as con:
@@ -114,33 +123,33 @@ class Funcione:
                 consola_id,
             ))
             con.commit()
-    def Descargar_Portadas(self,Titulo,consola_nombre=""):
-        cfg=self.confing or {}
-        if not cfg.get("descargar_portada",True):
+    def Descargar_Portadas(self, Titulo, consola_nombre=""):
+        cfg = self.confing or {}
+        if not cfg.get("descargar_portada", True):
             return ""
-        api_key=cfg.get("rawg_api_key"or "").strip()
+        api_key = (cfg.get("rawg_api_key") or "").strip()
         if not api_key or not Titulo.strip():
             return ""
-        carpeta= cfg.get("caperta_portada")or "portadas"
-        os.makedirs(carpeta,exist_ok=True)
+        carpeta = cfg.get("caperta_portada") or "portadas"
+        os.makedirs(carpeta, exist_ok=True)
         try:
-            url=f"https://api.rawg.io/api/games?key={api_key}&search={quote(Titulo.strip())}&page_size=5"
-            with urlopen(Request(url,headers={"User-Agent":"KitsunekoApp/1.0"}),timeout=10) as resp:
-                resultado=json.loads(resp.read().decode("utf-8")).get("results") or []
+            url = f"https://api.rawg.io/api/games?key={api_key}&search={quote(Titulo.strip())}&page_size=5"
+            with urlopen(Request(url, headers={"User-Agent": "KitsunekoApp/1.0"}), timeout=10) as resp:
+                resultado = json.loads(resp.read().decode("utf-8")).get("results") or []
             if not resultado:
                 return ""
-            img_url=resultado[0].get("background_image")or ""
+            img_url = resultado[0].get("background_image") or ""
             if not img_url:
                 return ""
-            ext= os.path.splitext(img_url.split("?")[0])[1].lower()
+            ext = os.path.splitext(img_url.split("?")[0])[1].lower()
             if ext not in (".png", ".jpg", ".jpeg", ".webp"):
-                ext= ".jpg"
-            nombre =re.sub(r"[^a-zA-Z0-9_-]+", "_", f"{Titulo}_{consola_nombre}".strip("_")).lower()
-            destino = os.path.join(carpeta,f"{nombre}{ext}")
-            with urlopen(Request(img_url,headers="User-Agent"),timeout=10) as img_resp:
-                with open(destino,"wb") as f:
+                ext = ".jpg"
+            nombre = re.sub(r"[^a-zA-Z0-9_-]+", "_", f"{Titulo}_{consola_nombre}".strip("_")).lower()
+            destino = os.path.join(carpeta, f"{nombre}{ext}")
+            with urlopen(Request(img_url, headers={"User-Agent": "KitsunekoApp/1.0"}), timeout=10) as img_resp:
+                with open(destino, "wb") as f:
                     f.write(img_resp.read())
-                return destino
+            return destino
         except Exception:
             return ""
     def Exporta_Database(self):

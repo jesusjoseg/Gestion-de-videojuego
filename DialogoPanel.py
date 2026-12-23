@@ -153,7 +153,38 @@ class AgregarJuegoDialogo(QDialog):
         if ruta: self.textPortada.setText(ruta)
 
     def guardar(self):
-        titulo=self.Titulo.text().strip()
+        titulo = self.Titulo.text().strip()
+        if not titulo:
+            QMessageBox.warning(self, "Campo requerido", "Escribe el título del juego.")
+            return
+
+        duplicados = self.fu.buscar_juego_en_otras_consolas(titulo, self.consola_actual[0])
+        if duplicados:
+            detalle = "\n".join(f"- {d[2]} ({d[1]})" for d in duplicados)
+            if QMessageBox.question(
+                    self,
+                    "Juego ya registrado",
+                    f"'{titulo}' ya existe en:\n{detalle}\n\n¿Agregarlo también aquí?",
+                    QMessageBox.Yes | QMessageBox.No,
+                    QMessageBox.No,
+            ) != QMessageBox.Yes:
+                return
+
+        ruta_portada = self.textPortada.text().strip()
+        if not ruta_portada and hasattr(self.fu, "descargar_portada_rawg"):
+            ruta_portada = self.fu.descargar_portada_rawg(titulo, self.consola_actual[2])
+
+        self.fu.agregar_juego(
+            consola_id=self.consola_actual[0],
+            titulo=titulo,
+            consola_tramision_id=self.consola.currentData(),
+            tipo_formato=self.Formato.currentText(),
+            estados_progesos=self.Estado.currentText(),
+            ruta_portada=ruta_portada,
+            falta_equipo_transmision=1 if self.falta.isChecked() else 0,
+            nota=self.nota.toPlainText().strip(),
+        )
+        self.accept()
 class Juego(QDialog):
     def __init__(self,parent,funciones,consola_actual):
         super().__init__(parent)
