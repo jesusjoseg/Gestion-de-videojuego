@@ -36,7 +36,16 @@ class Consola(QDialog):
         capa1 = QHBoxLayout()
 
         self.Compania = QComboBox()
-        self.Compania.addItems(["---Selecciona Compañía---", "Sony", "Nintendo", "Microsoft", "Sega", "Atari", "PC", "Otro"])
+        self.Compania.addItems([
+            "---Selecciona Compañía---",
+            "Sony",
+            "Nintendo",
+            "Microsoft",
+            "Sega",
+            "Atari",
+            "PC",
+            "Otro",
+        ])
         self.NombreConsola = QLineEdit()
         self.NombreConsola.setPlaceholderText("Ej. PS2, GameCube, Wii, PS3, PS4, PS5, Switch, PS Vita")
         self.Modelo = QLineEdit()
@@ -67,8 +76,8 @@ class Consola(QDialog):
 
         capa1.addStretch()
         btn_cancelar = QPushButton("Cancelar")
-        btn_cancelar.clicked.connect(self.reject)
         btn_guardar = QPushButton("Guardar")
+        btn_cancelar.clicked.connect(self.reject)
         btn_guardar.clicked.connect(self.validar)
         btn_guardar.setDefault(True)
         capa1.addWidget(btn_cancelar)
@@ -121,7 +130,8 @@ class AgregarJuegoDialogo(QDialog):
         self.consola_actual = consola_actual
         self.juego_data = juego_data
         self.setWindowTitle(
-            f"Editar juego — {consola_actual[2]}" if juego_data
+            f"Editar juego — {consola_actual[2]}"
+            if juego_data
             else f"Agregar juego en {consola_actual[2]}"
         )
         self.setMinimumWidth(460)
@@ -182,8 +192,6 @@ class AgregarJuegoDialogo(QDialog):
         layout.addLayout(botones)
 
     def cargar_juego(self, datos):
-        # Orden: id, consola_id, consola_tramision_id, titulo, formato,
-        # estado, portada, falta_equipo, notas.
         _, _, consola_tramision_id, titulo, formato, estado, portada, falta, notas = datos
         self.Titulo.setText(titulo or "")
         self.Formato.setCurrentText(formato or "Juego")
@@ -209,15 +217,13 @@ class AgregarJuegoDialogo(QDialog):
             return
 
         if not self.juego_data and hasattr(self.fu, "buscar_juegos_en_otras_consolas"):
-            duplicados = self.fu.buscar_juegos_en_otras_consolas(
-                titulo, self.consola_actual[0]
-            )
+            duplicados = self.fu.buscar_juegos_en_otras_consolas(titulo, self.consola_actual[0])
             if duplicados:
-                detalle = "\\n".join(f"- {d[2]} ({d[1]})" for d in duplicados)
+                detalle = "\n".join(f"- {d[2]} ({d[1]})" for d in duplicados)
                 respuesta = QMessageBox.question(
                     self,
                     "Juego ya registrado",
-                    f"'{titulo}' ya existe en:\\n{detalle}\\n\\n¿Agregarlo también aquí?",
+                    f"'{titulo}' ya existe en:\n{detalle}\n\n¿Agregarlo también aquí?",
                     QMessageBox.Yes | QMessageBox.No,
                     QMessageBox.No,
                 )
@@ -225,7 +231,7 @@ class AgregarJuegoDialogo(QDialog):
                     return
 
         ruta_portada = self.textPortada.text().strip()
-        if not ruta_portada and not self.juego_data and hasattr(self.fu, "Descargar_Portadas"):
+        if not ruta_portada and hasattr(self.fu, "Descargar_Portadas"):
             ruta_portada = self.fu.Descargar_Portadas(titulo, self.consola_actual[2])
 
         datos = {
@@ -244,7 +250,7 @@ class AgregarJuegoDialogo(QDialog):
             else:
                 self.fu.agregar_juego(consola_id=self.consola_actual[0], **datos)
         except Exception as error:
-            QMessageBox.critical(self, "Error al guardar", f"No se pudo guardar el juego:\\n{error}")
+            QMessageBox.critical(self, "Error al guardar", f"No se pudo guardar el juego:\n{error}")
             return
 
         self.accept()
@@ -256,7 +262,8 @@ class Juego(QDialog):
         self.fu = funciones
         self.consola_actual = consola_actual
         self.setWindowTitle(f"Juegos — {consola_actual[2]}")
-        self.resize(960, 540)
+        self.setMinimumWidth(860)
+        self.resize(980, 560)
         self._armar_ui()
         self.cargar_juegos()
 
@@ -293,14 +300,12 @@ class Juego(QDialog):
         self.tabla.setColumnHidden(0, True)
         self.tabla.setColumnHidden(6, True)
         self.tabla.itemSelectionChanged.connect(self._ver_portada)
+        self.tabla.doubleClicked.connect(self._editar_juego)
         centro.addWidget(self.tabla, stretch=3)
 
         self.lbl_portada = QLabel("Sin portada")
-        self.lbl_portada.setFixedSize(200, 260)
+        self.lbl_portada.setFixedSize(210, 270)
         self.lbl_portada.setAlignment(Qt.AlignCenter)
-        self.lbl_portada.setMinimumSize(180, 240)
-        self.lbl_portada.setMaximumWidth(240)
-        self.tabla.doubleClicked.connect(self._editar_juego)
         centro.addWidget(self.lbl_portada)
         layout.addLayout(centro)
 
@@ -314,6 +319,9 @@ class Juego(QDialog):
         btn_sesion = QPushButton("+ Registrar partida / stream")
         btn_sesion.clicked.connect(self._registrar_sesion)
 
+        btn_editar = QPushButton("Editar")
+        btn_editar.clicked.connect(self._editar_juego)
+
         btn_eliminar = QPushButton("Eliminar")
         btn_eliminar.clicked.connect(self._eliminar)
 
@@ -321,6 +329,7 @@ class Juego(QDialog):
         inf.addWidget(btn_marcar)
         inf.addStretch()
         inf.addWidget(btn_sesion)
+        inf.addWidget(btn_editar)
         inf.addWidget(btn_eliminar)
         layout.addLayout(inf)
 
@@ -330,17 +339,6 @@ class Juego(QDialog):
             return None
         return int(self.tabla.item(fila, 0).text())
 
-    def _editar_juego(self):
-        jid = self._juego_id_sel()
-        if jid is None:
-            QMessageBox.information(self, "Selecciona un juego", "Elige un juego primero.")
-            return
-        datos = self.fu.obtener_juego_por_id(jid)
-        if not datos:
-            return
-        dlg = AgregarJuegoDialogo(self, self.fu, self.consola_actual, juego_data=datos)
-        if dlg.exec_() == QDialog.Accepted:
-            self.cargar_juegos()
     def cargar_juegos(self):
         filas = self.fu.obtener_juegos_consola(
             consola_id=self.consola_actual[0],
@@ -376,18 +374,61 @@ class Juego(QDialog):
             self.lbl_portada.setPixmap(QPixmap())
             self.lbl_portada.setText("Sin portada")
             return
-        ruta = self.tabla.item(fila, 6).text()
-        if ruta and os.path.exists(ruta):
-            pix = QPixmap(ruta).scaled(
-                self.lbl_portada.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation
-            )
-            self.lbl_portada.setPixmap(pix)
-        else:
+
+        item_portada = self.tabla.item(fila, 6)
+        ruta_raw = item_portada.text().strip() if item_portada else ""
+        if not ruta_raw:
             self.lbl_portada.setPixmap(QPixmap())
             self.lbl_portada.setText("Sin portada")
+            return
+
+        base_dir = os.path.dirname(os.path.abspath(__file__))
+        nombre_archivo = os.path.basename(os.path.normpath(ruta_raw))
+        candidatas = [
+            os.path.normpath(ruta_raw),
+            os.path.normpath(os.path.join(base_dir, ruta_raw)),
+            os.path.normpath(os.path.join(base_dir, "portadas", nombre_archivo)),
+        ]
+
+        for ruta in candidatas:
+            if os.path.isfile(ruta):
+                pix_original = QPixmap(ruta)
+                print(
+                    "[PORTADA]",
+                    fila,
+                    ruta,
+                    "isNull=",
+                    pix_original.isNull(),
+                    "size=",
+                    pix_original.size(),
+                )
+                if not pix_original.isNull():
+                    pix = pix_original.scaled(
+                        self.lbl_portada.size(),
+                        Qt.KeepAspectRatio,
+                        Qt.SmoothTransformation,
+                    )
+                    self.lbl_portada.setText("")
+                    self.lbl_portada.setPixmap(pix)
+                    return
+
+        self.lbl_portada.setPixmap(QPixmap())
+        self.lbl_portada.setText("Sin portada")
 
     def _abrir_agregar(self):
         dlg = AgregarJuegoDialogo(self, self.fu, self.consola_actual)
+        if dlg.exec_() == QDialog.Accepted:
+            self.cargar_juegos()
+
+    def _editar_juego(self):
+        jid = self._juego_id_sel()
+        if jid is None:
+            QMessageBox.information(self, "Selecciona un juego", "Elige un juego primero.")
+            return
+        datos = self.fu.obtener_juego_por_id(jid)
+        if not datos:
+            return
+        dlg = AgregarJuegoDialogo(self, self.fu, self.consola_actual, juego_data=datos)
         if dlg.exec_() == QDialog.Accepted:
             self.cargar_juegos()
 
@@ -404,9 +445,12 @@ class Juego(QDialog):
         if jid is None:
             QMessageBox.information(self, "Selecciona un juego", "Elige un juego primero.")
             return
-        es_tr = QMessageBox.question(
-            self, "Sesión", "¿Fue transmisión?", QMessageBox.Yes | QMessageBox.No, QMessageBox.No
-        ) == QMessageBox.Yes
+        es_tr = (
+            QMessageBox.question(
+                self, "Sesión", "¿Fue transmisión?", QMessageBox.Yes | QMessageBox.No, QMessageBox.No
+            )
+            == QMessageBox.Yes
+        )
         self.fu.registrar_sesion_juego(
             juego_id=jid,
             consola_id=self.consola_actual[0],
@@ -419,8 +463,11 @@ class Juego(QDialog):
         jid = self._juego_id_sel()
         if jid is None:
             return
-        if QMessageBox.question(
-            self, "Eliminar", "¿Eliminar este juego?", QMessageBox.Yes | QMessageBox.No
-        ) == QMessageBox.Yes:
+        if (
+            QMessageBox.question(
+                self, "Eliminar", "¿Eliminar este juego?", QMessageBox.Yes | QMessageBox.No
+            )
+            == QMessageBox.Yes
+        ):
             self.fu.Eliminar_juego_db(jid)
             self.cargar_juegos()
