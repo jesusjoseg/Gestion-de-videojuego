@@ -30,7 +30,7 @@ class Funcione:
         with self.database.conectar() as con:
             cur = con.cursor()
             cur.execute("""
-                INSERT INTO Session_jugadas(juego_id,consola_id,es_transmision,fecha_sesion,resultado_sesion,nota)
+                INSERT INTO Session_jugadas(juego_id,consola_id,es_transmision,fecha_sesion,resultado_sesion,notas)
                 values(?,?,?,?,?,?)
             """, (
                 juego_id,
@@ -155,34 +155,41 @@ class Funcione:
     def Exporta_Database(self):
         print("Exportar base de datos")
         print ("En Cvs , sql,bd, pdf")
-    def obtener_juegos_consola(self,consola_id,texto_busqueda="",estado="Todo"):
+
+    def obtener_juegos_consola(self, consola_id, texto_busqueda="", estado="Todos"):
         with self.database.conectar() as con:
-            cur=con.cursor()
-            query="""SELECT j.id,j.Titulo,j.tipo_formato,j.estados_progesos,
-            j.ruta_portada,j.falta_equipo_transmision,j.listo_para_resena,
-            j.nota,COUNT(s.id) AS sesiones,
-            COALESCE(SUM(S.es_transmision)) FROM Juego j LEFT JOIN Session_jugadas s ON  s.juego_id =j.id WHERE (j.consola_id=? or j.consola_tramision_id=?)"""
-            params=[consola_id,consola_id]
+            cur = con.cursor()
+            query = """
+                SELECT j.id, j.Titulo, j.tipo_formato, j.estados_progesos,
+                       j.ruta_portada, j.falta_equipo_transmision, j.listo_para_resena,
+                       j.notas, COUNT(s.id) AS sesiones,
+                       COALESCE(SUM(s.es_transmision), 0) AS transmisiones
+                FROM Juego j
+                LEFT JOIN Session_jugadas s ON s.juego_id = j.id
+                WHERE (j.consola_id=? OR j.consola_tramision_id=?)
+            """
+            params = [consola_id, consola_id]
             if estado and estado != "Todos":
                 query += " AND j.estados_progesos=?"
                 params.append(estado)
             if texto_busqueda and texto_busqueda.strip():
                 like = f"%{texto_busqueda.strip()}%"
-                query += " AND (j.Titulo LIKE ? OR j.nota LIKE ?"
-                params.extend([like,like])
-            query += " GROUP BY j.id ORDER BY j,Titulo ASC"
-            cur.execute(query,params)
+                query += " AND (j.Titulo LIKE ? OR j.notas LIKE ?)"
+                params.extend([like, like])
+            query += " GROUP BY j.id ORDER BY j.Titulo ASC"
+            cur.execute(query, params)
             return cur.fetchall()
-        print("obtener juegos consola")
-    def Eliminar_consola(self,consola_id):
+
+    def Eliminar_consola(self, consola_id):
         with self.database.conectar() as con:
-            cur=con.cursor()
-            cur.execute("""DELETE FROM consolas WHERE id = ?""",(consola_id))
+            cur = con.cursor()
+            cur.execute("DELETE FROM consolas WHERE id = ?", (consola_id,))
             con.commit()
-    def Eliminar_juego_db(self,juego_id):
+
+    def Eliminar_juego_db(self, juego_id):
         with self.database.conectar() as con:
-            cur=con.cursor()
-            cur.execute("""DELETE FROM juegos WHERE id=?""",(juego_id))
+            cur = con.cursor()
+            cur.execute("DELETE FROM Juego WHERE id=?", (juego_id,))
             con.commit()
     def obtener_idioma(self):
         print("obtener idioma")

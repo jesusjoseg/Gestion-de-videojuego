@@ -35,7 +35,7 @@ class MainWindow(QMainWindow):
         act_agregar.triggered.connect(self.abri_Agregar)
         Agregar_juego = QAction('+Agregar Juego', self)
         Agregar_juego.setShortcut(QKeySequence("Ctrl+G"))
-        Agregar_juego.triggered.connect(self.fu.agregar_juego)
+        Agregar_juego.triggered.connect(self.Abri_Juego)
         ExportaDB= QAction('Exportar Base de datos', self)
         ExportaDB.setShortcut(QKeySequence("Ctrl+B"))
         ExportaDB.triggered.connect(self.fu.Exporta_Database)
